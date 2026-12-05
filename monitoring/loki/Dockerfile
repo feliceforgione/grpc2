@@ -2,7 +2,7 @@
 # CI builds this from the monitoring/loki folder.
 FROM busybox:1.37.0-musl AS busybox
 
-FROM grafana/loki:3.7.9
+FROM grafana/loki:3.7.11
 
 COPY loki.yaml /etc/loki/loki.yaml
 

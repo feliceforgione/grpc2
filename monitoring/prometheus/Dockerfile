@@ -1,6 +1,6 @@
 # Prometheus with its config built in, so the server needs no files from the
 # repo. CI builds this from the monitoring/prometheus folder.
-FROM prom/prometheus:v3.15.0
+FROM prom/prometheus:v3.15.1
 
 COPY prometheus.yml /etc/prometheus/prometheus.yml
 

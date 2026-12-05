@@ -1,0 +1,10 @@
+# Grype settings for scripts/scan-image.sh, which the pre-push hooks run.
+ignore:
+  # Tempo 3.1.1's own binary is built with brotli 1.2.2. Tempo fixed this on its
+  # release-v3.1 branch (grafana/tempo#8175) but hasn't released it yet. Its
+  # ports are reachable only from inside the compose network. Remove this rule
+  # once monitoring/tempo/Dockerfile is on 3.1.2 or later.
+  - vulnerability: GO-2026-6888
+    package:
+      name: github.com/andybalholm/brotli
+      location: /tempo

@@ -1,11 +1,12 @@
-# Runs the same checks as CI before every commit, and checks the commit message
-# follows Conventional Commits. Install both hooks once with:
+# Runs the same checks as CI before every commit, checks the commit message
+# follows Conventional Commits, and scans the changed images with Grype before
+# every push. Install all three hooks once with:
 #   uv run pre-commit install
 # Each hook runs against the whole workspace (not just staged files), using the
 # tool versions pinned in uv.lock.
-default_install_hook_types: [pre-commit, commit-msg]
+default_install_hook_types: [pre-commit, commit-msg, pre-push]
 # Hooks without their own `stages` run only before the commit, not again when
-# the message is checked.
+# the message is checked or before a push.
 default_stages: [pre-commit]
 repos:
   - repo: local
@@ -59,3 +60,62 @@ repos:
         entry: uv run conventional-pre-commit
         language: system
         stages: [commit-msg]
+
+      # Before a push, builds each image whose files changed in the commits being
+      # pushed and fails on a critical vulnerability that has a fix. The `files`
+      # patterns match the ones CI uses to decide which images to publish.
+      - id: grype-translate-grpc
+        name: grype translate-grpc image
+        entry: scripts/scan-image.sh translate-grpc services/translate_grpc/Dockerfile .
+        language: system
+        pass_filenames: false
+        stages: [pre-push]
+        files: ^(services/translate_grpc/|packages/|pyproject\.toml$|uv\.lock$|\.dockerignore$)
+
+      - id: grype-character-count-grpc
+        name: grype character-count-grpc image
+        entry: scripts/scan-image.sh character-count-grpc services/character_count_grpc/Dockerfile .
+        language: system
+        pass_filenames: false
+        stages: [pre-push]
+        files: ^(services/character_count_grpc/|packages/|pyproject\.toml$|uv\.lock$|\.dockerignore$)
+
+      - id: grype-web-api-server
+        name: grype web-api-server image
+        entry: scripts/scan-image.sh web-api-server services/web_api_server/Dockerfile .
+        language: system
+        pass_filenames: false
+        stages: [pre-push]
+        files: ^(services/web_api_server/|packages/|pyproject\.toml$|uv\.lock$|\.dockerignore$)
+
+      - id: grype-prometheus
+        name: grype prometheus image
+        entry: scripts/scan-image.sh prometheus monitoring/prometheus/Dockerfile monitoring/prometheus
+        language: system
+        pass_filenames: false
+        stages: [pre-push]
+        files: ^monitoring/prometheus/
+
+      - id: grype-tempo
+        name: grype tempo image
+        entry: scripts/scan-image.sh tempo monitoring/tempo/Dockerfile monitoring/tempo
+        language: system
+        pass_filenames: false
+        stages: [pre-push]
+        files: ^monitoring/tempo/
+
+      - id: grype-loki
+        name: grype loki image
+        entry: scripts/scan-image.sh loki monitoring/loki/Dockerfile monitoring/loki
+        language: system
+        pass_filenames: false
+        stages: [pre-push]
+        files: ^monitoring/loki/
+
+      - id: grype-grafana
+        name: grype grafana image
+        entry: scripts/scan-image.sh grafana monitoring/grafana/Dockerfile monitoring/grafana
+        language: system
+        pass_filenames: false
+        stages: [pre-push]
+        files: ^monitoring/grafana/
