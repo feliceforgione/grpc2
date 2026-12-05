@@ -176,7 +176,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - run: |
-          curl --fail-with-body --silent --show-error \
+          curl --request POST --fail-with-body --silent --show-error \
             -H "Authorization: Bearer $COOLIFY_TOKEN" "$COOLIFY_WEBHOOK_URL"
         env:
           COOLIFY_TOKEN: ${{ secrets.COOLIFY_TOKEN }}
