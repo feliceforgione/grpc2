@@ -16,6 +16,8 @@ image_name="$1"
 dockerfile="$2"
 build_context="$3"
 image_tag="grpc2-${image_name}:grype-scan"
+# The ignore rules, found from the script's folder so it works from any directory.
+grype_config="$(dirname "$0")/../.grype.yaml"
 
 if ! command -v grype >/dev/null; then
     echo "grype is not installed; see https://github.com/anchore/grype#installation" >&2
@@ -27,4 +29,4 @@ fi
 trap 'docker image rm --force "$image_tag" >/dev/null 2>&1 || true' EXIT
 
 docker build --quiet --tag "$image_tag" --file "$dockerfile" "$build_context" >/dev/null
-grype "docker:$image_tag" --only-fixed --fail-on critical
+grype "docker:$image_tag" --config "$grype_config" --only-fixed --fail-on critical
