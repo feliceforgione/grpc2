@@ -226,13 +226,15 @@ uv run poe format
 
 ## Pre-commit hook
 
-A [pre-commit](https://pre-commit.com/) hook runs the same checks as CI (`ruff check`, `ruff format --check`, `mypy` and `pytest`) before every commit, and blocks the commit if any of them fail. A second hook checks the commit message (see [Commit messages](#commit-messages)). The hooks live in `.pre-commit-config.yaml`. Install both once after cloning:
+A [pre-commit](https://pre-commit.com/) hook runs the same checks as CI (`ruff check`, `ruff format --check`, `mypy` and `pytest`) before every commit, and blocks the commit if any of them fail. A second hook checks the commit message (see [Commit messages](#commit-messages)). A third, before every push, builds each Docker image whose files changed in the commits being pushed and scans it with [Grype](https://github.com/anchore/grype), blocking the push if the image has a critical vulnerability that a newer package version fixes. It needs Docker and Grype installed. The hooks live in `.pre-commit-config.yaml`. Install all three once after cloning:
 
 ```bash
 uv run pre-commit install
 ```
 
 To run the checks without committing, use `uv run pre-commit run --all-files`. To skip them for a single commit, use `git commit --no-verify`.
+
+To scan every image without pushing, use `uv run pre-commit run --hook-stage pre-push --all-files`. To skip the scan for a single push, use `git push --no-verify`.
 
 ## Commit messages
 
